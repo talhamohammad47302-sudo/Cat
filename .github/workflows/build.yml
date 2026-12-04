@@ -5,7 +5,16 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: unzip CatPet.zip
+        with:
+          fetch-depth: 0
+      - name: Unpack the newest zip
+        run: |
+          ls -la
+          newest=$(for f in *.zip; do echo "$(git log -1 --format=%ct -- "$f") $f"; done | sort -n | tail -1 | cut -d' ' -f2-)
+          echo "Building from: $newest"
+          rm -rf CatPet
+          unzip -q -o "$newest"
+          ls CatPet/app/src/main/java/com/wilson/catpet
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -17,5 +26,5 @@ jobs:
         working-directory: CatPet
       - uses: actions/upload-artifact@v4
         with:
-          name: CatPet-apk
+          name: CatPet-apk-${{ github.run_number }}
           path: CatPet/app/build/outputs/apk/debug/app-debug.apk
